@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кое-что важное</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:#000;color:#eee;font:14px ui-monospace,Menlo,monospace;display:flex;align-items:center;justify-content:center}
+#intro{width:min(88vw,420px)} #intro p{min-height:1.4em}
+.sys{color:#e0475f} .ok{color:#3ddc84}
+button{background:#8c0f2a;border:1px solid #e0475f;color:#fff;padding:14px 22px;font:700 13px ui-monospace,monospace;letter-spacing:1px;cursor:pointer}
+#heart{position:relative;display:none;width:min(96vw,460px,80vh);aspect-ratio:1}
+#heart span{position:absolute;white-space:nowrap;font:700 min(2.5vw,12px) system-ui,sans-serif;color:#f0384f;opacity:0;transition:opacity .5s,color .4s}
+#heart.beat{animation:beat 1.2s infinite}
+@keyframes beat{15%,45%{transform:scale(1.05)}30%{transform:scale(1)}}
+</style>
+<div id="intro"><p class="sys" id="a"></p><p id="b"></p><p id="c"></p>
+<div id="open" hidden><button>🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button><p><small>(или просто нажми в любом месте)</small></p></div></div>
+<div id="heart"></div>
+<script>
+const tg=window.Telegram&&Telegram.WebApp; if(tg){tg.ready();tg.expand()}
+const $=id=>document.getElementById(id), wait=ms=>new Promise(r=>setTimeout(r,ms));
+const words=['Я тебя люблю','I love you','Te amo','Ti amo','Je t’aime','Ich liebe dich','愛してる','사랑해','我爱你','Σ’ αγαπώ','Seni seviyorum','Kocham cię','Eu te amo','Jag älskar dig','Ik hou van jou','Anh yêu em','Aku cinta kamu','ฉันรักคุณ','मैं तुमसे प्यार करता हूँ','Я тебе кохаю'];
+async function type(id,text){for(const ch of text){$(id).textContent+=ch;await wait(28)}}
+(async()=>{
+  await type('a','[system] Initializing heart.PROTOCOL_v2.0...');await wait(500);
+  $('b').innerHTML='[status] <span class="ok">READY</span>';await wait(500);
+  await type('c','> Секретное сообщение для тебя, открой его');
+  $('open').hidden=false; document.body.onclick=show;
+})();
+const inside=(x,y)=>(x*x+y*y-1)**3-x*x*y**3<=0;
+async function show(){
+  document.body.onclick=null; $('intro').remove();
+  const box=$('heart'); box.style.display='block';
+  const W=box.clientWidth, spans=[]; let n=0;
+  for(let y=1.2,row=0;y>-1;y-=.098,row++){
+    for(let px=(row%3)*7;px<W;){
+      const s=document.createElement('span'); s.textContent=words[(n*7+row)%words.length]; box.append(s);
+      const w=s.offsetWidth, toX=v=>v/W*2.4-1.2;
+      if([px,px+w/2,px+w].every(v=>inside(toX(v),y))){
+        s.style.left=px+'px'; s.style.top=(1.25-y)/2.4*100+'%'; spans.push(s); px+=w+6; n++;
+      }else{s.remove(); px+=5}
+    }
+  }
+  spans.sort(()=>Math.random()-.5);
+  for(let i=0;i<spans.length;i++){spans[i].style.opacity=1; if(i%2==0)await wait(45)}
+  box.className='beat';
+  if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
+  setInterval(()=>{const s=spans[Math.random()*spans.length|0];s.style.color='#fff';setTimeout(()=>s.style.color='',700)},160);
+}
+</script>
+</html>
